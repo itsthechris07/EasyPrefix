@@ -132,12 +132,10 @@ public class User {
 
         if (this.group == null) this.group = groupHandler.getGroup("default");
 
-        if (instance.getConfigData().getBoolean(ConfigData.Keys.USE_TAGS)) {
-            String subgroupName = userData.getString("subgroup");
-            if (subgroupName != null) {
-                this.subgroup = groupHandler.getSubgroup(subgroupName);
-            }
-        }
+        // reset as well, e.g. when another server removed the tag
+        String subgroupName = userData.getString("subgroup");
+        this.subgroup = subgroupName != null && instance.getConfigData().getBoolean(ConfigData.Keys.USE_TAGS)
+                ? groupHandler.getSubgroup(subgroupName) : null;
 
         String color = userData.getString("chat_color");
         this.color = Color.of(color);
@@ -171,18 +169,11 @@ public class User {
         }
         this.decoration = Decoration.of(formatting);
 
-        if (instance.getConfigData().getBoolean(ConfigData.Keys.CUSTOM_LAYOUT)) {
-            if (hasPermission("custom.prefix")) {
-                this.customPrefix = TextUtils.escapeLegacyColors(userData.getString("custom_prefix"));
-
-            }
-            if (hasPermission("custom.suffix")) {
-                this.customSuffix = TextUtils.escapeLegacyColors(userData.getString("custom_suffix"));
-            }
-        } else {
-            this.customPrefix = null;
-            this.customSuffix = null;
-        }
+        boolean customLayout = instance.getConfigData().getBoolean(ConfigData.Keys.CUSTOM_LAYOUT);
+        this.customPrefix = customLayout && hasPermission("custom.prefix")
+                ? TextUtils.escapeLegacyColors(userData.getString("custom_prefix")) : null;
+        this.customSuffix = customLayout && hasPermission("custom.suffix")
+                ? TextUtils.escapeLegacyColors(userData.getString("custom_suffix")) : null;
 
         this.lastPrefixUpdate = parseTimestamp(userData.getString("custom_prefix_update"));
         this.lastSuffixUpdate = parseTimestamp(userData.getString("custom_suffix_update"));

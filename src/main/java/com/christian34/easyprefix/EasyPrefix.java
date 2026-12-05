@@ -460,7 +460,7 @@ public class EasyPrefix extends JavaPlugin {
 
     /**
      * anonymous statistics on bstats.org - custom charts only show up after they have been added to the plugin page
-     * there with the same idJah
+     * there with the same id
      */
     private void hookMetrics() {
         if (isOffline()) return;

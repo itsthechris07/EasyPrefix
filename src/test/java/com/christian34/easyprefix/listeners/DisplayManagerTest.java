@@ -337,6 +337,14 @@ class DisplayManagerTest extends PluginTestBase {
         }
 
         @Test
+        void hexColorIsNotReadAsItsLastDigit() {
+            // §x§f§f§5§5§5§5: the last digit alone would be dark purple
+            group("default").setPrefix("<#ff5555>[Guest] ");
+            PlayerMock player = addPlayer("Steve");
+            assertEquals(NamedTextColor.RED, team(player).color());
+        }
+
+        @Test
         void teamIsRemovedOnQuit() {
             PlayerMock player = addPlayer("Steve");
             player.disconnect();

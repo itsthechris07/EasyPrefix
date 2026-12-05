@@ -5,6 +5,8 @@
 #   2. git tag -a v2.0.3 -F notes.md (the release notes, Markdown) && git push origin v2.0.3
 # Without a message (lightweight tag) the release notes are the commit subjects since the previous tag.
 # Versions with a '-' (2.1.0-beta) become pre-releases on GitHub only.
+# The repository variable PUBLISH_MODRINTH=false (Settings → Secrets and variables → Actions → Variables) skips Modrinth:
+#   gh variable set PUBLISH_MODRINTH --body false    (gh variable delete PUBLISH_MODRINTH publishes again)
 name: Release
 
 on:
@@ -31,7 +33,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           # the wrapper is not in the repository
-          gradle-version: "9.9.0"
+          gradle-version: "9.9.3"
 
       - name: Check the version
         id: version
@@ -68,7 +70,7 @@ jobs:
 
   publish:
     needs: release
-    if: ${{ !contains(needs.release.outputs.version, '-') }}
+    if: ${{ !contains(needs.release.outputs.version, '-') && vars.PUBLISH_MODRINTH != 'false' }}
     runs-on: ubuntu-latest
     # the tokens are only available to version tags (Settings → Environments → release)
     environment: release
@@ -81,7 +83,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           # the wrapper is not in the repository
-          gradle-version: "9.9.0"
+          gradle-version: "9.9.3"
 
       - name: Get the release notes
         env:

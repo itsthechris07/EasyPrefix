@@ -3,6 +3,7 @@ package com.christian34.easyprefix.user;
 import com.christian34.easyprefix.PluginTestBase;
 import com.christian34.easyprefix.utils.Color;
 import com.christian34.easyprefix.utils.Decoration;
+import org.bukkit.OfflinePlayer;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -123,6 +124,17 @@ class UserTest extends PluginTestBase {
 
         reload(player).setSubgroup(null);
         assertNull(reload(player).getSubgroup());
+    }
+
+    @Test
+    void subgroupRemovedElsewhereIsResetOnReload() {
+        PlayerMock player = addPlayer("Steve");
+        User user = user(player);
+        user.setSubgroup(plugin.getGroupHandler().getSubgroup("Vip"));
+        // e.g. removed by another server: only the storage changes, the cached user is loaded again
+        plugin.getUser((OfflinePlayer) player).setSubgroup(null);
+        plugin.reloadUser(player.getUniqueId());
+        assertNull(user.getSubgroup());
     }
 
     @Test

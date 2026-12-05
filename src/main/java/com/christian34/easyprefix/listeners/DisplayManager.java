@@ -50,7 +50,10 @@ public class DisplayManager implements Listener {
      * teams of the main scoreboard are saved with the world, so they are recognized by this prefix and removed again
      */
     static final String TEAM_PREFIX = "ep_";
-    private static final Pattern LEGACY_COLOR = Pattern.compile("§(#[0-9a-fA-F]{6}|[0-9a-fA-F])");
+    /**
+     * a hex color (§x§r§r§g§g§b§b, group 1), a color or a reset (group 2)
+     */
+    private static final Pattern LEGACY_COLOR = Pattern.compile("§[xX]((?:§[0-9a-fA-F]){6})|§([0-9a-fA-FrR])");
     private final EasyPrefix instance;
     private ScheduledTask refreshTask;
     private boolean running = false;
@@ -361,15 +364,17 @@ public class DisplayManager implements Listener {
     static NamedTextColor lastColor(Component text) {
         String legacy = TextUtils.colorizeOpenEnd(TextUtils.miniMessage().serialize(text));
         Matcher matcher = LEGACY_COLOR.matcher(legacy);
-        String last = null;
-        while (matcher.find()) last = matcher.group(1);
-        if (last == null) return null;
-        if (last.startsWith("#")) {
-            TextColor hex = TextColor.fromHexString(last);
-            return hex == null ? null : NamedTextColor.nearestTo(hex);
+        TextColor last = null;
+        while (matcher.find()) {
+            if (matcher.group(1) != null) {
+                last = TextColor.fromHexString("#" + matcher.group(1).replace("§", ""));
+            } else {
+                // a reset (§r) has no color
+                LegacyFormat format = LegacyComponentSerializer.parseChar(matcher.group(2).charAt(0));
+                last = format == null ? null : format.color();
+            }
         }
-        LegacyFormat format = LegacyComponentSerializer.parseChar(last.charAt(0));
-        return format == null || format.color() == null ? null : NamedTextColor.nearestTo(format.color());
+        return last == null ? null : NamedTextColor.nearestTo(last);
     }
 
     private static Scoreboard scoreboard() {
